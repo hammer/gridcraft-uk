@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridCraft UK: How Britain Prices Electricity</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES
+       Inspired by Brilliant.org & Explorable Explanations (Light Editorial)
+       ========================================================================== */
+    :root {
+      --navy: #0F172A;
+      --navy-soft: #334155;
+      --muted: #64748B;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --emerald: #10B981;
+      --emerald-bg: #ECFDF5;
+      --emerald-dark: #047857;
+      --amber: #F59E0B;
+      --amber-bg: #FFFBEB;
+      --amber-dark: #B45309;
+      --coral: #EF4444;
+      --coral-bg: #FEF2F2;
+      --coral-dark: #B91C1C;
+      --indigo: #4F46E5;
+      --indigo-hover: #4338CA;
+      --indigo-bg: #EEF2FF;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--navy);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.2s ease;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), var(--emerald));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    /* 6-Step Progress Tracker */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg);
+      padding: 0.3rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .step-pill:hover {
+      color: var(--navy);
+      background: rgba(15, 23, 42, 0.04);
+    }
+
+    .step-pill.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .step-pill.completed:not(.active) {
+      color: var(--emerald-dark);
+      background: var(--emerald-bg);
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(100, 116, 139, 0.15);
+    }
+
+    .step-pill.active .step-num {
+      background: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+    }
+
+    .step-pill.completed:not(.active) .step-num {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .glossary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .glossary-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & CHAPTER LAYOUT
+       ========================================================================== */
+    .main-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .chapter {
+      display: none;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .chapter.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chapter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 0.85rem;
+      color: var(--navy);
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 0.6rem;
+      color: var(--navy);
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--navy);
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--navy-soft);
+      max-width: 760px;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .card-highlight {
+      border-left: 4px solid var(--indigo);
+      background: linear-gradient(to right, #F5F7FF, #FFFFFF 35%);
+    }
+
+    .jargon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.12rem 0.5rem;
+      border-radius: 6px;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      font-weight: 600;
+      font-size: 0.92em;
+      cursor: pointer;
+      border: 1px solid rgba(79, 70, 229, 0.2);
+    }
+
+    .jargon-pill:hover {
+      background: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.35rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+      border-color: var(--navy-soft);
+    }
+
+    .btn-sm {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    .chapter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Grid utilities */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .step-label {
+        display: none;
+      }
+      .step-pill.active .step-label {
+        display: inline;
+      }
+    }
+
+    /* ==========================================================================
+       STEP 1: LIVE SVG GRID SIMULATOR
+       ========================================================================== */
+    .sim-wrapper {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .sim-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-stage {
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      position: relative;
+    }
+
+    .flow-line {
+      stroke-dasharray: 10 8;
+      animation: flowDash 1s linear infinite;
+    }
+
+    .flow-line.congested {
+      animation-duration: 0.45s;
+    }
+
+    @keyframes flowDash {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .slider-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .math-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .math-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.45rem 0;
+      border-bottom: 1px dashed var(--border);
+      gap: 0.5rem;
+    }
+
+    .math-row:last-child {
+      border-bottom: none;
+    }
+
+    .math-total {
+      margin-top: 0.5rem;
+      padding-top: 0.65rem;
+      border-top: 2px solid var(--navy);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .status-banner {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-top: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-ok {
+      background: var(--emerald-bg);
+      color: var(--emerald-dark);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-warn {
+      background: var(--coral-bg);
+      color: var(--coral-dark);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* ==========================================================================
+       STEP 2: COMPARISON EXPLORER
+       ========================================================================== */
+    .lens-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .lens-tab {
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--navy-soft);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .lens-tab.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .compare-card {
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .compare-nodal {
+      background: #FFF7F7;
+      border-color: #FECACA;
+    }
+
+    .compare-rnp {
+      background: #F0FDF4;
+      border-color: #A7F3D0;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.6rem;
+    }
+
+    .tag-red { background: #FEE2E2; color: var(--coral-dark); }
+    .tag-green { background: #D1FAE5; color: var(--emerald-dark); }
+    .tag-amber { background: #FEF3C7; color: var(--amber-dark); }
+    .tag-indigo { background: var(--indigo-bg); color: var(--indigo); }
+
+    /* ==========================================================================
+       STEP 3: PLAN THE GRID (SSEP MINI-GAME)
+       ========================================================================== */
+    .asset-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .asset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--card);
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--navy);
+    }
+
+    .asset-btn.selected {
+      border-color: var(--indigo);
+      background: var(--indigo-bg);
+      color: var(--indigo);
+    }
+
+    .asset-btn.placed {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .region-slot {
+      background: var(--bg);
+      border: 2px dashed #CBD5E1;
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 115px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .region-slot:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+
+    .region-slot.filled {
+      border-style: solid;
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .placed-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       STEP 4: DEVELOPER PROFIT CALCULATOR (TNUoS)
+       ========================================================================== */
+    .toggle-group {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 0.3rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .toggle-opt {
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .toggle-opt.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .profit-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      background: var(--card);
+      transition: all 0.25s ease;
+    }
+
+    .profit-card.winner {
+      border-color: var(--emerald);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.14);
+    }
+
+    .mono-num {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       STEP 5: BALANCING MECHANISM MINI-GAME
+       ========================================================================== */
+    .gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 640px) {
+      .gauge-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gauge-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      text-align: center;
+    }
+
+    .gauge-val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: 0.25rem 0;
+    }
+
+    .dispatch-option {
+      width: 100%;
+      text-align: left;
+      padding: 1rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--card);
+      margin-bottom: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .dispatch-option:hover {
+      border-color: var(--indigo);
+    }
+
+    .dispatch-option.selected-old {
+      border-color: var(--coral);
+      background: var(--coral-bg);
+    }
+
+    .dispatch-option.selected-rnp {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    /* ==========================================================================
+       STEP 6: QUIZ STYLES
+       ========================================================================== */
+    .quiz-progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo), var(--emerald));
+      transition: width 0.35s ease;
+    }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--card);
+      margin-bottom: 0.7rem;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--navy);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald-dark);
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--coral);
+      background: var(--coral-bg);
+      color: var(--coral-dark);
+    }
+
+    .opt-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .badge-display {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      background: linear-gradient(135deg, #EEF2FF 0%, #ECFDF5 100%);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-icon-lg {
+      font-size: 3.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ==========================================================================
+       GLOSSARY SLIDE-OVER DRAWER
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+      opacity: 1;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 92vw);
+      background: var(--card);
+      z-index: 100;
+      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.15);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-body {
+      padding: 1.25rem 1.5rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .glossary-item {
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 0.8rem;
+      background: var(--bg);
+    }
+
+    .glossary-item.highlight {
+      border-color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+
+    .glossary-term {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .glossary-def {
+      font-size: 0.88rem;
+      color: var(--navy-soft);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       PERSISTENT TOP NAVIGATION BAR
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <span>GridCraft UK</span>
+      </div>
+
+      <nav class="stepper" aria-label="Course chapters">
+        <button class="step-pill active" data-step="1" onclick="goToStep(1)">
+          <span class="step-num">1</span><span class="step-label">Bottleneck</span>
+        </button>
+        <button class="step-pill" data-step="2" onclick="goToStep(2)">
+          <span class="step-num">2</span><span class="step-label">Big Choice</span>
+        </button>
+        <button class="step-pill" data-step="3" onclick="goToStep(3)">
+          <span class="step-num">3</span><span class="step-label">Blueprint</span>
+        </button>
+        <button class="step-pill" data-step="4" onclick="goToStep(4)">
+          <span class="step-num">4</span><span class="step-label">Grid Tolls</span>
+        </button>
+        <button class="step-pill" data-step="5" onclick="goToStep(5)">
+          <span class="step-num">5</span><span class="step-label">Air Traffic</span>
+        </button>
+        <button class="step-pill" data-step="6" onclick="goToStep(6)">
+          <span class="step-num">6</span><span class="step-label">Quiz</span>
+        </button>
+      </nav>
+
+      <button class="glossary-btn" onclick="openGlossary()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span>Plain-English Glossary</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT AREA (6 INTERACTIVE CHAPTERS)
+       ======================================================================== -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         CHAPTER 1: THE BOTTLENECK
+         ====================================================================== -->
+    <section id="step-1" class="chapter active">
+      <div class="chapter-badge">Chapter 1 of 6 &bull; The Problem</div>
+      <h1>The Bottleneck: How Britain Prices Electricity Today</h1>
+      <p class="lead">
+        Great Britain uses a single <span class="jargon-pill" onclick="openGlossary('National Wholesale Price')">National Wholesale Price</span>—meaning wholesale electricity costs the exact same in Inverness as it does in London. Usually, the last power plant needed to meet demand (often a natural gas plant) sets that price for everyone.
+      </p>
+
+      <div class="card card-highlight">
+        <h2>Why does that cause expensive traffic jams?</h2>
+        <p style="color: var(--navy-soft); font-size: 0.96rem;">
+          Britain's best wind resources are in the <strong>North (Scotland)</strong>, while most homes and businesses are in the <strong>South (London &amp; South East)</strong>. Because the north-south power lines are too narrow, wind power gets trapped in the North. When that happens, <span class="jargon-pill" onclick="openGlossary('NESO')">NESO</span> (the grid operator) has to pay Scottish wind farms to switch <strong>OFF</strong> (<span class="jargon-pill" onclick="openGlossary('Constraint / Curtailment')">curtailment</span>) AND pay a Southern gas plant to switch <strong>ON</strong> instead.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <h2>Interactive Lab: Push the North-South Cable Past Its Limit</h2>
+          <span class="tag tag-indigo">Worked Example</span>
+        </div>
+
+        <div class="sim-wrapper">
+          <!-- Animated SVG Grid Schematic -->
+          <div class="svg-stage">
+            <svg viewBox="0 0 360 320" width="100%" height="auto" role="img" aria-label="Great Britain North-South Power Grid Diagram">
+              <!-- North Zone -->
+              <rect x="20" y="16" width="320" height="86" rx="14" fill="#ECFDF5" stroke="#10B981" stroke-width="2" />
+              <text x="36" y="40" font-size="12" font-weight="800" fill="#047857">NORTH (SCOTLAND)</text>
+              <text x="36" y="60" font-size="13" font-weight="700" fill="#0F172A">Wind Farm Output: <tspan id="svg-wind-gw" fill="#047857">4.0 GW</tspan></text>
+              <text x="36" y="80" font-size="11.5" font-weight="600" fill="#B91C1C" id="svg-curtail-text">Curtailed (Wasted): 0.0 GW</text>
+
+              <!-- Wind Turbine Icon -->
+              <g transform="translate(282, 56)">
+                <line x1="0" y1="0" x2="0" y2="30" stroke="#047857" stroke-width="3" />
+                <circle cx="0" cy="0" r="3.5" fill="#047857" />
+                <path d="M0 0 L-12 -14 M0 0 L15 -6 M0 0 L-3 15" stroke="#10B981" stroke-width="3" stroke-linecap="round" />
+              </g>
+
+              <!-- North-South Transmission Cable -->
+              <line x1="180" y1="102" x2="180" y2="206" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round" />
+              <line id="svg-cable-flow" class="flow-line" x1="180" y1="102" x2="180" y2="206" stroke="#10B981" stroke-width="6" stroke-linecap="round" />
+
+              <!-- Cable Capacity Badge -->
+              <rect id="svg-cable-badge" x="95" y="136" width="170" height="36" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="2" />
+              <text id="svg-cable-label" x="180" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">CABLE: 4.0 / 6.0 GW</text>
+              <text id="svg-cable-sub" x="180" y="165" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">Flowing Smoothly</text>
+
+              <!-- South Zone -->
+              <rect x="20" y="206" width="320" height="98" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2" />
+              <text x="36" y="230" font-size="12" font-weight="800" fill="#B45309">SOUTH (LONDON &amp; SOUTH EAST)</text>
+              <text x="36" y="250" font-size="13" font-weight="700" fill="#0F172A">Electricity Demand: 8.0 GW</text>
+              <text x="36" y="270" font-size="12" font-weight="600" fill="#047857" id="svg-south-wind">Wind Arriving: 4.0 GW</text>
+              <text x="36" y="288" font-size="12" font-weight="700" fill="#B91C1C" id="svg-south-gas">Gas Plant Needed: 4.0 GW</text>
+            </svg>
+          </div>
+
+          <!-- Controls & Worked Math -->
+          <div>
+            <div class="slider-box">
+              <div class="slider-header">
+                <label for="wind-slider">Northern Wind Output</label>
+                <span class="mono-num" style="color: var(--indigo); font-size: 1.1rem;" id="wind-val-display">4.0 GW</span>
+              </div>
+              <input type="range" id="wind-slider" min="2" max="10" step="0.5" value="4" oninput="updateStep1()" />
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-top:0.25rem;">
+                <span>2 GW (Breezy)</span>
+                <span>6 GW (Cable Limit)</span>
+                <span>10 GW (Gale!)</span>
+              </div>
+            </div>
+
+            <div class="math-box">
+              <h3 style="margin-bottom:0.5rem;">Live Hourly Constraint Cost Breakdown</h3>
+              <div class="math-row">
+                <span>1. Wind delivered to South (max 6 GW)</span>
+                <span class="mono-num" id="m-delivered">4.0 GW</span>
+              </div>
+              <div class="math-row">
+                <span>2. Trapped Wind paid to turn OFF (&pound;60/MWh)</span>
+                <span class="mono-num" id="m-curtail-cost">&pound;0 / hr</span>
+              </div>
+              <div class="math-row">
+                <span>3. Extra Southern Gas paid to replace it (&pound;140/MWh)</span>
+                <span class="mono-num" id="m-gas-cost">&pound;0 / hr</span>
+              </div>
+              <div class="math-total">
+                <span>Wasted Constraint Cost:</span>
+                <span class="mono-num" id="m-total-cost" style="color: var(--emerald-dark);">&pound;0 / hr</span>
+              </div>
+            </div>
+
+            <div id="step1-banner" class="status-banner status-ok">
+              <span>&#9989;</span>
+              <span>All 4.0 GW of Scottish wind reaches the South with zero congestion waste. Try sliding above 6 GW!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-footer">
+        <span style="color:var(--muted); font-size:0.88rem;">Tip: Click any highlighted jargon word to open the Glossary.</span>
+        <button class="btn btn-primary" onclick="goToStep(2)">Next: The Big Choice &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 2: THE BIG CHOICE (NODAL vs RNP)
+         ====================================================================== -->
+    <section id="step-2" class="chapter">
+      <div class="chapter-badge">Chapter 2 of 6 &bull; The Strategy</div>
+      <h1>The Big Choice: Why Reformed National Pricing?</h1>
+      <p class="lead">
+        Some grids (like Texas and California) solve bottlenecks with <span class="jargon-pill" onclick="openGlossary('Nodal Pricing')">Nodal Pricing</span>—giving every local substation its own wholesale price. The UK government studied this for years and formally chose <span class="jargon-pill" onclick="openGlossary('RNP')">Reformed National Pricing (RNP)</span> instead.
+      </p>
+
+      <div class="card">
+        <h2>Explore the Trade-offs Through 4 Real-World Lenses</h2>
+        <p style="color: var(--navy-soft); font-size: 0.94rem; margin-bottom: 1rem;">
+          Click each lens below to compare what would happen under Nodal Pricing versus the UK's Reformed National Pricing (RNP) approach.
+        </p>
+
+        <div class="lens-tabs" role="tablist">
+          <button class="lens-tab active" onclick="selectLens(0, this)">1. Household Bills</button>
+          <button class="lens-tab" onclick="selectLens(1, this)">2. Building New Wind Farms</button>
+          <button class="lens-tab" onclick="selectLens(2, this)">3. Existing Contracts</button>
+          <button class="lens-tab" onclick="selectLens(3, this)">4. Speed to 2030</button>
+        </div>
+
+        <div class="grid-2" id="lens-display">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <div class="card card-highlight">
+        <h2>How RNP Fixes the Bottleneck Without Breaking the National Price</h2>
+        <p style="color: var(--navy-soft); font-size: 0.95rem; margin-bottom: 0.85rem;">
+          Instead of splitting Britain into hundreds of local wholesale prices, RNP keeps <strong>one fair national wholesale price</strong> and uses <strong>3 targeted tools</strong> to steer where energy is built and how it is used:
+        </p>
+        <div class="grid-3">
+          <div style="background:var(--bg); padding:0.9rem; border-radius:var(--radius-sm); border:1px solid var(--border);">
+            <span class="tag tag-indigo">Tool 1 &bull; Ch. 3</span>
+            <h3>SSEP Blueprint</h3>
+            <p style="font-size:0.86rem; color:var(--navy-soft);">Plan where wind, batteries, and cables go together from the start.</p>
+          </div>
+          <div style="background:var(--bg); padding:0.9rem; border-radius:var(--radius-sm); border:1px solid var(--border);">
+            <span class="tag tag-amber">Tool 2 &bull; Ch. 4</span>
+            <h3>Reformed Grid Tolls</h3>
+            <p style="font-size:0.86rem; color:var(--navy-soft);">Use predictable TNUoS tolls &amp; connection queues to reward smart siting.</p>
+          </div>
+          <div style="background:var(--bg); padding:0.9rem; border-radius:var(--radius-sm); border:1px solid var(--border);">
+            <span class="tag tag-green">Tool 3 &bull; Ch. 5</span>
+            <h3>Modern Balancing</h3>
+            <p style="font-size:0.86rem; color:var(--navy-soft);">Let batteries and smart demand outcompete gas plants in real time.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter-footer">
+        <button class="btn btn-secondary" onclick="goToStep(1)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">Next: The Master Blueprint (SSEP) &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 3: THE MASTER BLUEPRINT (SSEP)
+         ====================================================================== -->
+    <section id="step-3" class="chapter">
+      <div class="chapter-badge">Chapter 3 of 6 &bull; Tool 1: Spatial Planning</div>
+      <h1>The Master Blueprint: Strategic Spatial Energy Plan (SSEP)</h1>
+      <p class="lead">
+        Think of the <span class="jargon-pill" onclick="openGlossary('SSEP')">SSEP</span> as <strong>town planning for the electricity grid</strong>. Previously, developers built wind farms wherever land was cheap and hoped cables would catch up years later. Now, <span class="jargon-pill" onclick="openGlossary('NESO')">NESO</span> maps Britain into 19 regional zones so generation, batteries, and wires are built together.
+      </p>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+          <h2>Mini-Game: Plan the Grid!</h2>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="loadSsepPreset('old')">Load "Old Free-for-All"</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadSsepPreset('ssep')">Load "SSEP-Aligned Plan"</button>
+            <button class="btn btn-secondary btn-sm" onclick="resetSsep()">Reset</button>
+          </div>
+        </div>
+        <p style="font-size:0.92rem; color:var(--navy-soft); margin-bottom:1rem;">
+          Select an asset below, then click a region slot on the map to place it. Place all 3 assets and click <strong>Simulate Day</strong> to see the impact on congestion and consumer bills.
+        </p>
+
+        <!-- Asset Selector -->
+        <div class="asset-palette" id="ssep-palette">
+          <button class="asset-btn selected" data-asset="wind" onclick="selectAsset('wind')">
+            <span>&#127788;</span> 1. New Wind/Solar Farm
+          </button>
+          <button class="asset-btn" data-asset="battery" onclick="selectAsset('battery')">
+            <span>&#128267;</span> 2. Giant Grid Battery
+          </button>
+          <button class="asset-btn" data-asset="cable" onclick="selectAsset('cable')">
+            <span>&#9889;</span> 3. Corridor Cable Upgrade
+          </button>
+        </div>
+
+        <!-- 3-Region Map Slots -->
+        <div class="grid-3" style="margin-bottom:1.25rem;">
+          <div class="region-slot" id="slot-north" onclick="placeInSlot('north')">
+            <span class="tag tag-green">NORTH (Already Wind-Heavy)</span>
+            <div style="font-size:0.85rem; color:var(--muted);" id="slot-north-content">Click to place selected asset</div>
+          </div>
+          <div class="region-slot" id="slot-midlands" onclick="placeInSlot('midlands')">
+            <span class="tag tag-amber">MIDLANDS (Bottleneck Corridor)</span>
+            <div style="font-size:0.85rem; color:var(--muted);" id="slot-midlands-content">Click to place selected asset</div>
+          </div>
+          <div class="region-slot" id="slot-south" onclick="placeInSlot('south')">
+            <span class="tag tag-indigo">SOUTH (High Demand)</span>
+            <div style="font-size:0.85rem; color:var(--muted);" id="slot-south-content">Click to place selected asset</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="simulateSsep()">Simulate Day &rarr;</button>
+          <span style="font-size:0.85rem; color:var(--muted);">Hint: Batteries soak up trapped Northern wind, cables widen the Midlands bottleneck, and South needs local clean power!</span>
+        </div>
+
+        <div id="ssep-result" style="display:none; margin-top:1.25rem;"></div>
+      </div>
+
+      <div class="chapter-footer">
+        <button class="btn btn-secondary" onclick="goToStep(2)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="goToStep(4)">Next: Grid Tolls (TNUoS) &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 4: GRID TOLLS (TNUoS & CONNECTION FEES)
+         ====================================================================== -->
+    <section id="step-4" class="chapter">
+      <div class="chapter-badge">Chapter 4 of 6 &bull; Tool 2: Locational Charges</div>
+      <h1>Grid Tolls: How TNUoS Steers Builders Without Changing Bills</h1>
+      <p class="lead">
+        <span class="jargon-pill" onclick="openGlossary('TNUoS')">TNUoS</span> (Transmission Network Use of System) charges work like <strong>motorway tolls</strong>. Even though every generator earns the exact same National Wholesale Price, the toll to plug into the grid depends on where you build.
+      </p>
+
+      <div class="card">
+        <h2>Worked Example: Developer Profit Calculator</h2>
+        <p style="font-size:0.94rem; color:var(--navy-soft); margin-bottom:1rem;">
+          Imagine you are a clean-energy developer choosing where to build a new <strong>100 MW</strong> project. Both locations earn the exact same <strong>&pound;70/MWh National Wholesale Price</strong>. Toggle between the old rules and Reformed RNP Tolls to see which site wins.
+        </p>
+
+        <div class="toggle-group" role="group" aria-label="Toll Regime">
+          <button class="toggle-opt active" id="btn-toll-old" onclick="setTollMode('old')">Old Unpredictable Tolls</button>
+          <button class="toggle-opt" id="btn-toll-rnp" onclick="setTollMode('rnp')">Reformed RNP Tolls (SSEP-Aligned)</button>
+        </div>
+
+        <div class="grid-2">
+          <!-- Site A: Northern Scotland -->
+          <div class="profit-card" id="card-scotland">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+              <h3>Site A: Northern Scotland</h3>
+              <span class="tag tag-amber" id="badge-scotland">Congested Zone</span>
+            </div>
+            <div class="math-row">
+              <span>National Wholesale Price</span>
+              <span class="mono-num">&pound;70 / MWh</span>
+            </div>
+            <div class="math-row">
+              <span>Local Grid Toll (TNUoS)</span>
+              <span class="mono-num" id="scot-toll" style="color:var(--coral-dark);">-&pound;8 / MWh</span>
+            </div>
+            <div class="math-row">
+              <span>Connection Queue Wait Penalty</span>
+              <span class="mono-num" id="scot-queue" style="color:var(--coral-dark);">-&pound;2 / MWh</span>
+            </div>
+            <div class="math-total">
+              <span>Net Profit:</span>
+              <span class="mono-num" id="scot-net">&pound;60 / MWh</span>
+            </div>
+          </div>
+
+          <!-- Site B: Southern England -->
+          <div class="profit-card" id="card-south">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+              <h3>Site B: Southern England</h3>
+              <span class="tag tag-green" id="badge-south">High-Demand Zone</span>
+            </div>
+            <div class="math-row">
+              <span>National Wholesale Price</span>
+              <span class="mono-num">&pound;70 / MWh</span>
+            </div>
+            <div class="math-row">
+              <span>Local Grid Toll / Credit (TNUoS)</span>
+              <span class="mono-num" id="south-toll" style="color:var(--emerald-dark);">-&pound;4 / MWh</span>
+            </div>
+            <div class="math-row">
+              <span>Connection Queue Wait Penalty</span>
+              <span class="mono-num" id="south-queue" style="color:var(--coral-dark);">-&pound;8 / MWh</span>
+            </div>
+            <div class="math-total">
+              <span>Net Profit:</span>
+              <span class="mono-num" id="south-net">&pound;58 / MWh</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="toll-explanation" class="status-banner status-warn" style="margin-top:1.1rem;">
+          <!-- Updated by JS -->
+        </div>
+      </div>
+
+      <div class="chapter-footer">
+        <button class="btn btn-secondary" onclick="goToStep(3)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="goToStep(5)">Next: Air Traffic Control &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 5: AIR TRAFFIC CONTROL (BALANCING MECHANISM)
+         ====================================================================== -->
+    <section id="step-5" class="chapter">
+      <div class="chapter-badge">Chapter 5 of 6 &bull; Tool 3: Real-Time Flexibility</div>
+      <h1>Air Traffic Control: The Balancing Mechanism &amp; Batteries</h1>
+      <p class="lead">
+        The <span class="jargon-pill" onclick="openGlossary('Balancing Mechanism')">Balancing Mechanism</span> is NESO's real-time emergency control room that keeps electricity supply and demand matched every second. Old rules (30-minute trading blocks and large minimum sizes) favored slow gas turbines. RNP reforms—shorter settlement windows and lower thresholds—let <strong>batteries</strong> and <strong>smart demand</strong> (EV chargers, heat pumps) beat gas.
+      </p>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+          <h2>Mini-Game: Balance the 6:00 PM Peak!</h2>
+          <span class="tag tag-red">LIVE CRISIS: +2 GW North / -2 GW South</span>
+        </div>
+        <p style="font-size:0.93rem; color:var(--navy-soft); margin-bottom:1rem;">
+          It's 6:00 PM. Wind surges by <strong>+2 GW</strong> in Scotland (trapped behind the bottleneck), while London's tea-time demand spikes by <strong>+2 GW</strong>. Choose one action for the North and one for the South to keep the grid at <strong>50.0 Hz</strong>!
+        </p>
+
+        <!-- Live Gauges -->
+        <div class="gauge-grid">
+          <div class="gauge-box">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Grid Frequency</div>
+            <div class="gauge-val" id="g-freq" style="color:var(--coral);">49.4 Hz</div>
+            <div style="font-size:0.78rem; color:var(--muted);" id="g-freq-sub">Unbalanced! Pick actions</div>
+          </div>
+          <div class="gauge-box">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Balancing Cost</div>
+            <div class="gauge-val" id="g-cost">&pound;0 / MWh</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Paid via consumer bills</div>
+          </div>
+          <div class="gauge-box">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--muted); text-transform:uppercase;">CO2 Emissions</div>
+            <div class="gauge-val" id="g-co2">0 kg</div>
+            <div style="font-size:0.78rem; color:var(--muted);">Per MWh balanced</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- North Action -->
+          <div>
+            <h3 style="margin-bottom:0.5rem;">1. Fix North (+2 GW Trapped Wind)</h3>
+            <button class="dispatch-option" id="north-old" onclick="pickDispatch('north', 'old')">
+              <span class="tag tag-red" style="width:fit-content;">Old Way</span>
+              <strong>Pay Scottish Wind to Switch OFF</strong>
+              <span style="font-size:0.84rem; color:var(--navy-soft);">Cost: &pound;60/MWh &bull; Wastes clean energy</span>
+            </button>
+            <button class="dispatch-option" id="north-rnp" onclick="pickDispatch('north', 'rnp')">
+              <span class="tag tag-green" style="width:fit-content;">Reformed RNP Way</span>
+              <strong>Charge Northern Battery &amp; Local Demand</strong>
+              <span style="font-size:0.84rem; color:var(--navy-soft);">Cost: &pound;20/MWh &bull; Stores surplus wind</span>
+            </button>
+          </div>
+
+          <!-- South Action -->
+          <div>
+            <h3 style="margin-bottom:0.5rem;">2. Fix South (+2 GW Tea-Time Demand)</h3>
+            <button class="dispatch-option" id="south-old" onclick="pickDispatch('south', 'old')">
+              <span class="tag tag-red" style="width:fit-content;">Old Way</span>
+              <strong>Fire Up Southern Gas Peaker Plant</strong>
+              <span style="font-size:0.84rem; color:var(--navy-soft);">Cost: &pound;160/MWh &bull; High CO2 (400 kg/MWh)</span>
+            </button>
+            <button class="dispatch-option" id="south-rnp" onclick="pickDispatch('south', 'rnp')">
+              <span class="tag tag-green" style="width:fit-content;">Reformed RNP Way</span>
+              <strong>Discharge Southern Battery &amp; Pause Smart EVs</strong>
+              <span style="font-size:0.84rem; color:var(--navy-soft);">Cost: &pound;75/MWh &bull; Zero CO2</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="balance-feedback" style="display:none; margin-top:0.75rem;"></div>
+      </div>
+
+      <div class="chapter-footer">
+        <button class="btn btn-secondary" onclick="goToStep(4)">&larr; Back</button>
+        <button class="btn btn-primary" onclick="goToStep(6)">Take the Grid Master Quiz &rarr;</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CHAPTER 6: GRID MASTER QUIZ
+         ====================================================================== -->
+    <section id="step-6" class="chapter">
+      <div class="chapter-badge">Chapter 6 of 6 &bull; Retention Check</div>
+      <h1>Grid Master Quiz</h1>
+      <p class="lead">
+        Test your intuition across 8 plain-English questions—including worked scenarios—to earn your GridCraft UK mastery badge.
+      </p>
+
+      <div class="card" id="quiz-container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; font-size:0.88rem; font-weight:700;">
+          <span id="quiz-q-counter">Question 1 of 8</span>
+          <span id="quiz-score-live" style="color:var(--indigo);">Score: 0</span>
+        </div>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 12.5%;"></div>
+        </div>
+
+        <h2 id="quiz-question-text" style="margin-bottom:1.1rem; font-size:1.18rem;"></h2>
+        <div id="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback"></div>
+
+        <div style="margin-top:1.25rem; display:flex; justify-content:flex-end;">
+          <button class="btn btn-primary" id="quiz-next-btn" style="display:none;" onclick="nextQuestion()">Next Question &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Results Dashboard (hidden until quiz finishes) -->
+      <div id="quiz-results" style="display:none;"></div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       PLAIN-ENGLISH GLOSSARY SLIDE-OVER DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeGlossary()"></div>
+  <aside class="drawer" id="glossary-drawer" aria-label="Plain-English Glossary">
+    <div class="drawer-header">
+      <div>
+        <h2 style="margin-bottom:0;">Plain-English Glossary</h2>
+        <span style="font-size:0.82rem; color:var(--muted);">Energy jargon translated into everyday language</span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeGlossary()" aria-label="Close glossary">&times; Close</button>
+    </div>
+    <div class="drawer-body" id="glossary-list">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       APPLICATION JAVASCRIPT
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. GLOBAL STATE & NAVIGATION
+       ======================================================================== */
+    let currentStep = 1;
+    const completedSteps = new Set([1]);
+
+    function goToStep(stepNum) {
+      currentStep = stepNum;
+      completedSteps.add(stepNum);
+
+      // Toggle chapter visibility
+      document.querySelectorAll('.chapter').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`step-${stepNum}`);
+      if (target) target.classList.add('active');
+
+      // Update stepper pills
+      document.querySelectorAll('.step-pill').forEach(pill => {
+        const s = Number(pill.dataset.step);
+        pill.classList.toggle('active', s === stepNum);
+        pill.classList.toggle('completed', completedSteps.has(s) && s !== stepNum);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ========================================================================
+       2. PLAIN-ENGLISH GLOSSARY
+       ======================================================================== */
+    const GLOSSARY_TERMS = [
+      {
+        term: "National Wholesale Price",
+        def: "The single nationwide price paid for bulk electricity across Great Britain. Whether power is generated in Scotland or used in London, the wholesale market rate is identical."
+      },
+      {
+        term: "Constraint / Curtailment",
+        def: "A 'traffic jam' on power lines. When too much wind is generated in the North for the cables to carry South, wind farms are paid to switch off (curtailment) while Southern gas plants are paid to turn on."
+      },
+      {
+        term: "Nodal Pricing",
+        def: "A system (used in Texas & California) where every local substation has its own wholesale electricity price. It reflects local bottlenecks directly, but creates regional price differences and higher investor risk."
+      },
+      {
+        term: "RNP",
+        title: "RNP (Reformed National Pricing)",
+        def: "The UK's chosen strategy: keep one fair national wholesale price, but fix grid bottlenecks using spatial planning (SSEP), smarter grid tolls (TNUoS), and a modernized Balancing Mechanism."
+      },
+      {
+        term: "NESO",
+        title: "NESO (National Energy System Operator)",
+        def: "Britain's independent public body responsible for keeping the lights on second-by-second and planning the future electricity and gas grid."
+      },
+      {
+        term: "SSEP",
+        title: "SSEP (Strategic Spatial Energy Plan)",
+        def: "Town planning for the power grid. NESO maps Great Britain into 19 zones so wind farms, batteries, and transmission cables are built in coordinated locations."
+      },
+      {
+        term: "TNUoS",
+        title: "TNUoS (Transmission Network Use of System)",
+        def: "Like motorway tolls for power plants. Generators pay higher tolls to plug into congested northern corridors and lower tolls (or even credits) to build near southern demand."
+      },
+      {
+        term: "Balancing Mechanism",
+        def: "NESO's real-time 'air traffic control' market that balances supply and demand every second. Reforms allow fast batteries and smart EV chargers to outcompete expensive gas peakers."
+      },
+      {
+        term: "CfD",
+        title: "CfD (Contracts for Difference)",
+        def: "The UK's main government auction that guarantees renewable developers a stable, predictable price for their electricity, keeping borrowing costs low."
+      }
+    ];
+
+    function renderGlossary(highlightTerm = null) {
+      const container = document.getElementById('glossary-list');
+      container.innerHTML = GLOSSARY_TERMS.map(item => {
+        const isMatch = highlightTerm && item.term.toLowerCase().includes(highlightTerm.toLowerCase());
+        return `
+          <div class="glossary-item ${isMatch ? 'highlight' : ''}" id="gloss-${item.term.replace(/\W+/g, '')}">
+            <div class="glossary-term">${item.title || item.term}</div>
+            <div class="glossary-def">${item.def}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGlossary(term = null) {
+      renderGlossary(term);
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('glossary-drawer').classList.add('open');
+      if (term) {
+        const target = document.getElementById('gloss-' + term.replace(/\W+/g, ''));
+        if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+      }
+    }
+
+    function closeGlossary() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('glossary-drawer').classList.remove('open');
+    }
+
+    /* ========================================================================
+       3. STEP 1: LIVE SVG BOTTLENECK SIMULATOR
+       ======================================================================== */
+    function updateStep1() {
+      const wind = parseFloat(document.getElementById('wind-slider').value);
+      const cableCap = 6.0;
+      const southDemand = 8.0;
+
+      const delivered = Math.min(wind, cableCap);
+      const curtailed = Math.max(0, wind - cableCap);
+      const gasNeeded = southDemand - delivered;
+      const isCongested = curtailed > 0;
+
+      // Constraint costs: curtailed wind paid £60/MWh; replacement gas paid £140/MWh
+      // 1 GW = 1,000 MW
+      const curtailCost = curtailed * 1000 * 60;
+      const gasReplacementCost = curtailed * 1000 * 140;
+      const totalConstraintCost = curtailCost + gasReplacementCost;
+
+      // Update text displays
+      document.getElementById('wind-val-display').textContent = `${wind.toFixed(1)} GW`;
+      document.getElementById('svg-wind-gw').textContent = `${wind.toFixed(1)} GW`;
+      document.getElementById('svg-curtail-text').textContent = `Curtailed (Wasted): ${curtailed.toFixed(1)} GW`;
+      document.getElementById('svg-south-wind').textContent = `Wind Arriving: ${delivered.toFixed(1)} GW`;
+      document.getElementById('svg-south-gas').textContent = `Gas Plant Needed: ${gasNeeded.toFixed(1)} GW`;
+
+      // Update SVG cable visuals
+      const flowLine = document.getElementById('svg-cable-flow');
+      const badge = document.getElementById('svg-cable-badge');
+      const label = document.getElementById('svg-cable-label');
+      const sub = document.getElementById('svg-cable-sub');
+
+      label.textContent = `CABLE: ${delivered.toFixed(1)} / 6.0 GW`;
+      if (isCongested) {
+        flowLine.setAttribute('stroke', '#EF4444');
+        flowLine.classList.add('congested');
+        badge.setAttribute('stroke', '#EF4444');
+        label.setAttribute('fill', '#B91C1C');
+        sub.textContent = 'CONGESTED! Bottleneck hit';
+        sub.setAttribute('fill', '#B91C1C');
+      } else {
+        flowLine.setAttribute('stroke', '#10B981');
+        flowLine.classList.remove('congested');
+        badge.setAttribute('stroke', '#10B981');
+        label.setAttribute('fill', '#047857');
+        sub.textContent = 'Flowing Smoothly';
+        sub.setAttribute('fill', '#64748B');
+      }
+
+      // Update worked math
+      document.getElementById('m-delivered').textContent = `${delivered.toFixed(1)} GW`;
+      document.getElementById('m-curtail-cost').textContent = `£${curtailCost.toLocaleString()} / hr`;
+      document.getElementById('m-gas-cost').textContent = `£${gasReplacementCost.toLocaleString()} / hr`;
+
+      const totalEl = document.getElementById('m-total-cost');
+      totalEl.textContent = `£${totalConstraintCost.toLocaleString()} / hr`;
+      totalEl.style.color = isCongested ? 'var(--coral-dark)' : 'var(--emerald-dark)';
+
+      // Update status banner
+      const banner = document.getElementById('step1-banner');
+      if (isCongested) {
+        banner.className = 'status-banner status-warn';
+        banner.innerHTML = `<span>&#9888;&#65039;</span><span><strong>Bottleneck Triggered!</strong> ${curtailed.toFixed(1)} GW of clean wind is trapped. Consumers pay <strong>&pound;${totalConstraintCost.toLocaleString()} every hour</strong> to switch off wind AND fire up extra Southern gas.</span>`;
+      } else {
+        banner.className = 'status-banner status-ok';
+        banner.innerHTML = `<span>&#9989;</span><span>All ${wind.toFixed(1)} GW of Scottish wind reaches the South with zero congestion waste. Try sliding above 6 GW!</span>`;
+      }
+    }
+
+    /* ========================================================================
+       4. STEP 2: COMPARISON EXPLORER
+       ======================================================================== */
+    const LENSES = [
+      {
+        nodalTitle: "Nodal Pricing: A 'Postcode Lottery'",
+        nodalBody: "Wholesale electricity becomes cheaper in wind-heavy Scotland and noticeably more expensive in London and the South East. Even if total national costs dip, creating visible regional winners and losers on household bills is politically unpopular.",
+        rnpTitle: "Reformed National Pricing: One Fair Price",
+        rnpBody: "Keeps a single national wholesale price so families and businesses aren't penalized simply for living in the South, while tackling congestion behind the scenes through grid planning and smarter balancing."
+      },
+      {
+        nodalTitle: "Nodal Pricing: Higher Borrowing Costs",
+        nodalBody: "Wind developers face unpredictable local price crashes if transmission lines are delayed. Banks charge higher interest rates for that risk, forcing developers to bid higher CfD prices—which ultimately raises consumer bills.",
+        rnpTitle: "Reformed National Pricing: Investable & Low-Cost",
+        rnpBody: "Gives developers revenue certainty under a single national price, keeping financing costs low so the UK can attract the massive private investment needed for Clean Power 2030."
+      },
+      {
+        nodalTitle: "Nodal Pricing: Breaks Existing Contracts",
+        nodalBody: "Decades of existing CfDs, corporate Power Purchase Agreements (PPAs), and Capacity Market deals are pegged to the single national price. Splitting it creates legal disputes and costly compensation schemes.",
+        rnpTitle: "Reformed National Pricing: Seamless Continuity",
+        rnpBody: "Preserves the national reference price that existing clean-energy contracts rely on, avoiding years of contract renegotiation and market disruption."
+      },
+      {
+        nodalTitle: "Nodal Pricing: Multi-Year Overhaul",
+        nodalBody: "Switching Britain's self-dispatched market to a centrally dispatched nodal system requires rewriting industry codes and trading software—taking years and risking an investment freeze right before 2030.",
+        rnpTitle: "Reformed National Pricing: Faster Delivery",
+        rnpBody: "Upgrades existing tools (SSEP, TNUoS, Balancing Mechanism) immediately so new wires, batteries, and wind farms can be built on schedule for 2030."
+      }
+    ];
+
+    function selectLens(idx, btnEl) {
+      document.querySelectorAll('.lens-tab').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      const data = LENSES[idx];
+      document.getElementById('lens-display').innerHTML = `
+        <div class="compare-card compare-nodal">
+          <span class="tag tag-red">Nodal Pricing</span>
+          <h3>${data.nodalTitle}</h3>
+          <p style="font-size:0.92rem; color:var(--navy-soft); margin-top:0.35rem;">${data.nodalBody}</p>
+        </div>
+        <div class="compare-card compare-rnp">
+          <span class="tag tag-green">Reformed National Pricing (RNP)</span>
+          <h3>${data.rnpTitle}</h3>
+          <p style="font-size:0.92rem; color:var(--navy-soft); margin-top:0.35rem;">${data.rnpBody}</p>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       5. STEP 3: PLAN THE GRID (SSEP MINI-GAME)
+       ======================================================================== */
+    let selectedAsset = 'wind';
+    const ssepPlacements = { north: null, midlands: null, south: null };
+    const ASSET_LABELS = {
+      wind: '&#127788; New Wind/Solar Farm',
+      battery: '&#128267; Giant Grid Battery',
+      cable: '&#9889; Corridor Cable Upgrade'
+    };
+
+    function selectAsset(asset) {
+      selectedAsset = asset;
+      document.querySelectorAll('.asset-btn').forEach(b => {
+        b.classList.toggle('selected', b.dataset.asset === asset);
+      });
+    }
+
+    function placeInSlot(region) {
+      if (!selectedAsset) return;
+      // Remove asset from any other slot if already placed
+      Object.keys(ssepPlacements).forEach(r => {
+        if (ssepPlacements[r] === selectedAsset) ssepPlacements[r] = null;
+      });
+      ssepPlacements[region] = selectedAsset;
+      renderSsepBoard();
+    }
+
+    function renderSsepBoard() {
+      const placedSet = new Set(Object.values(ssepPlacements).filter(Boolean));
+      document.querySelectorAll('.asset-btn').forEach(b => {
+        b.classList.toggle('placed', placedSet.has(b.dataset.asset));
+      });
+
+      ['north', 'midlands', 'south'].forEach(r => {
+        const slot = document.getElementById(`slot-${r}`);
+        const content = document.getElementById(`slot-${r}-content`);
+        const asset = ssepPlacements[r];
+        if (asset) {
+          slot.classList.add('filled');
+          content.innerHTML = `<span class="placed-chip">${ASSET_LABELS[asset]}</span>`;
+        } else {
+          slot.classList.remove('filled');
+          content.textContent = 'Click to place selected asset';
+        }
+      });
+    }
+
+    function loadSsepPreset(mode) {
+      if (mode === 'old') {
+        ssepPlacements.north = 'wind';
+        ssepPlacements.midlands = 'battery';
+        ssepPlacements.south = 'cable';
+      } else {
+        ssepPlacements.north = 'battery';
+        ssepPlacements.midlands = 'cable';
+        ssepPlacements.south = 'wind';
+      }
+      renderSsepBoard();
+      simulateSsep();
+    }
+
+    function resetSsep() {
+      ssepPlacements.north = null;
+      ssepPlacements.midlands = null;
+      ssepPlacements.south = null;
+      document.getElementById('ssep-result').style.display = 'none';
+      renderSsepBoard();
+    }
+
+    function simulateSsep() {
+      const resBox = document.getElementById('ssep-result');
+      const { north, midlands, south } = ssepPlacements;
+
+      if (!north || !midlands || !south) {
+        resBox.style.display = 'block';
+        resBox.innerHTML = `<div class="status-banner status-warn"><span>&#9888;&#65039;</span><span>Please place all 3 assets on the map before simulating!</span></div>`;
+        return;
+      }
+
+      if (north === 'battery' && midlands === 'cable' && south === 'wind') {
+        resBox.style.display = 'block';
+        resBox.innerHTML = `
+          <div class="status-banner status-ok" style="flex-direction:column; align-items:flex-start; gap:0.4rem;">
+            <div><strong>&#127942; Optimal SSEP-Aligned Plan!</strong></div>
+            <p style="font-weight:400;">Your <strong>Northern Battery</strong> soaks up surplus Scottish wind, the <strong>Midlands Cable Upgrade</strong> widens the bottleneck, and <strong>Southern Clean Power</strong> meets London's demand directly. Coordinating assets like this across Britain's 19 SSEP zones is projected to save up to <strong>&pound;20 billion</strong> in wasted grid and constraint costs over time!</p>
+          </div>`;
+      } else if (north === 'wind') {
+        resBox.style.display = 'block';
+        resBox.innerHTML = `
+          <div class="status-banner status-warn" style="flex-direction:column; align-items:flex-start; gap:0.4rem;">
+            <div><strong>&#9888;&#65039; Classic "Free-for-All" Congestion (+&pound;120,000/hr wasted!)</strong></div>
+            <p style="font-weight:400;">Building another wind farm in the already-congested North without upgrading the Midlands corridor first traps even more power behind the bottleneck. Try putting the <strong>Battery</strong> in the North, the <strong>Cable Upgrade</strong> in the Midlands, and <strong>New Generation</strong> in the South!</p>
+          </div>`;
+      } else {
+        resBox.style.display = 'block';
+        resBox.innerHTML = `
+          <div class="status-banner" style="background:var(--amber-bg); color:var(--amber-dark); border:1px solid rgba(245,158,11,0.35); flex-direction:column; align-items:flex-start; gap:0.4rem;">
+            <div><strong>&#128161; Partial Improvement — Almost Optimal!</strong></div>
+            <p style="font-weight:400;">Good instinct avoiding extra Northern generation! For maximum savings, place the <strong>Giant Battery</strong> in the North (to absorb surplus wind), the <strong>Cable Upgrade</strong> in the Midlands (right on the bottleneck), and <strong>New Generation</strong> in the South (close to demand).</p>
+          </div>`;
+      }
+    }
+
+    /* ========================================================================
+       6. STEP 4: DEVELOPER PROFIT CALCULATOR (TNUoS)
+       ======================================================================== */
+    function setTollMode(mode) {
+      document.getElementById('btn-toll-old').classList.toggle('active', mode === 'old');
+      document.getElementById('btn-toll-rnp').classList.toggle('active', mode === 'rnp');
+
+      const cardScot = document.getElementById('card-scotland');
+      const cardSouth = document.getElementById('card-south');
+      const exp = document.getElementById('toll-explanation');
+
+      if (mode === 'old') {
+        document.getElementById('scot-toll').textContent = '-£8 / MWh';
+        document.getElementById('scot-queue').textContent = '-£2 / MWh';
+        document.getElementById('scot-net').textContent = '£60 / MWh';
+
+        document.getElementById('south-toll').textContent = '-£4 / MWh';
+        document.getElementById('south-queue').textContent = '-£8 / MWh';
+        document.getElementById('south-net').textContent = '£58 / MWh';
+
+        cardScot.classList.add('winner');
+        cardSouth.classList.remove('winner');
+
+        exp.className = 'status-banner status-warn';
+        exp.innerHTML = `<span>&#9888;&#65039;</span><span><strong>Result under Old Rules:</strong> The developer picks <strong>Northern Scotland (&pound;60/MWh)</strong> even though the grid is jammed there, because Southern connection queues are slow and tolls are unpredictable.</span>`;
+      } else {
+        document.getElementById('scot-toll').textContent = '-£14 / MWh';
+        document.getElementById('scot-queue').textContent = '-£6 / MWh';
+        document.getElementById('scot-net').textContent = '£50 / MWh';
+
+        document.getElementById('south-toll').textContent = '+£4 / MWh (Credit!)';
+        document.getElementById('south-queue').textContent = '-£1 / MWh (Fast-Track)';
+        document.getElementById('south-net').textContent = '£73 / MWh';
+
+        cardScot.classList.remove('winner');
+        cardSouth.classList.add('winner');
+
+        exp.className = 'status-banner status-ok';
+        exp.innerHTML = `<span>&#9989;</span><span><strong>Result under Reformed RNP Tolls:</strong> The developer eagerly picks <strong>Southern England (&pound;73/MWh)</strong>! Reformed TNUoS tolls and fast-tracked SSEP connections steer builders to the right location—while keeping the single &pound;70/MWh national wholesale price intact.</span>`;
+      }
+    }
+
+    /* ========================================================================
+       7. STEP 5: BALANCING MECHANISM MINI-GAME
+       ======================================================================== */
+    const dispatchState = { north: null, south: null };
+
+    function pickDispatch(region, choice) {
+      dispatchState[region] = choice;
+
+      // Update button styles
+      document.getElementById(`${region}-old`).classList.remove('selected-old');
+      document.getElementById(`${region}-rnp`).classList.remove('selected-rnp');
+      document.getElementById(`${region}-${choice}`).classList.add(choice === 'old' ? 'selected-old' : 'selected-rnp');
+
+      updateBalancingGauges();
+    }
+
+    function updateBalancingGauges() {
+      const { north, south } = dispatchState;
+      const freqEl = document.getElementById('g-freq');
+      const freqSub = document.getElementById('g-freq-sub');
+      const costEl = document.getElementById('g-cost');
+      const co2El = document.getElementById('g-co2');
+      const fb = document.getElementById('balance-feedback');
+
+      let cost = 0;
+      let co2 = 0;
+
+      if (north === 'old') cost += 60;
+      if (north === 'rnp') cost += 20;
+      if (south === 'old') { cost += 160; co2 += 400; }
+      if (south === 'rnp') { cost += 75; co2 += 0; }
+
+      costEl.textContent = `£${cost} / MWh`;
+      co2El.textContent = `${co2} kg`;
+
+      if (north && south) {
+        freqEl.textContent = '50.0 Hz';
+        freqEl.style.color = 'var(--emerald-dark)';
+        freqSub.textContent = 'Grid Balanced!';
+        fb.style.display = 'block';
+
+        if (north === 'rnp' && south === 'rnp') {
+          fb.innerHTML = `<div class="status-banner status-ok"><span>&#127942;</span><span><strong>Brilliant! (&pound;95/MWh, Zero CO2)</strong> You balanced the 6 PM peak for less than half the old cost (&pound;220/MWh) and zero emissions. Shorter 5–15 minute settlement periods under RNP let batteries and smart EVs win this dispatch!</span></div>`;
+        } else if (north === 'old' && south === 'old') {
+          fb.innerHTML = `<div class="status-banner status-warn"><span>&#9888;&#65039;</span><span><strong>Grid Balanced, but Expensive! (&pound;220/MWh, 400 kg CO2)</strong> This is the old way: paying wind to turn off while firing up a gas peaker. Try selecting the green Reformed RNP options to see how batteries slash costs!</span></div>`;
+        } else {
+          fb.innerHTML = `<div class="status-banner" style="background:var(--amber-bg); color:var(--amber-dark); border:1px solid rgba(245,158,11,0.35);"><span>&#128161;</span><span><strong>Mixed Strategy (&pound;${cost}/MWh, ${co2} kg CO2):</strong> Better than the old way, but try pairing BOTH Northern and Southern batteries/flexibility to drop costs to &pound;95/MWh with zero CO2!</span></div>`;
+        }
+      } else {
+        freqEl.textContent = '49.7 Hz';
+        freqEl.style.color = 'var(--amber-dark)';
+        freqSub.textContent = 'Pick both North & South';
+        fb.style.display = 'none';
+      }
+    }
+
+    /* ========================================================================
+       8. STEP 6: 8-QUESTION GRID MASTER QUIZ
+       ======================================================================== */
+    const QUIZ_QUESTIONS = [
+      {
+        chapter: 1,
+        topic: "Constraint Costs",
+        q: "What is the main cause of expensive 'constraint costs' on Great Britain's electricity grid?",
+        opts: [
+          "Too much wind power is generated in the North while most demand is in the South, exceeding north-south cable capacity.",
+          "Solar panels in London generate too much electricity at night.",
+          "The UK has no natural gas plants left to generate electricity.",
+          "Electricity cables only carry power from South to North."
+        ],
+        ans: 0,
+        exp: "Spot on! Because wind is concentrated in Scotland and demand is in the South, narrow power lines cause bottlenecks—forcing NESO to pay wind farms to switch off and Southern gas plants to turn on."
+      },
+      {
+        chapter: 2,
+        topic: "Why RNP over Nodal",
+        q: "Why did the UK government choose Reformed National Pricing (RNP) instead of Nodal Pricing?",
+        opts: [
+          "Nodal pricing is physically impossible on island grids.",
+          "RNP avoids a regional 'postcode lottery', keeps investor borrowing costs low for 2030, and avoids breaking existing contracts.",
+          "Nodal pricing makes renewable energy illegal.",
+          "RNP eliminates the need to build any new power lines."
+        ],
+        ans: 1,
+        exp: "Exactly right. While nodal pricing works in Texas and California, the UK concluded that splitting the national price would raise financing costs, disrupt existing CfD contracts, and create politically difficult regional bill differences."
+      },
+      {
+        chapter: 3,
+        topic: "SSEP Blueprint",
+        q: "In plain English, what does the Strategic Spatial Energy Plan (SSEP) actually do?",
+        opts: [
+          "It sets daily electricity prices for every household.",
+          "It acts like town planning for the grid—mapping 19 zones so wind, batteries, and cables are built together.",
+          "It replaces all wind turbines with nuclear reactors.",
+          "It bans batteries from connecting to the grid."
+        ],
+        ans: 1,
+        exp: "Correct! The SSEP ends the 'free-for-all' by coordinating where generation, storage, and transmission lines go across Britain."
+      },
+      {
+        chapter: 4,
+        topic: "TNUoS Grid Tolls",
+        q: "How do reformed TNUoS charges send locational signals while keeping a single national wholesale price?",
+        opts: [
+          "They work like motorway tolls—charging higher fees to plug into congested areas and lower fees (or credits) near high demand.",
+          "They change the wholesale price of electricity every 10 miles.",
+          "They fine households who live in Scotland.",
+          "They only apply to natural gas plants."
+        ],
+        ans: 0,
+        exp: "You got it! Just like motorway tolls, TNUoS charges steer developers toward the right locations without breaking the single national wholesale price."
+      },
+      {
+        chapter: 5,
+        topic: "Balancing Mechanism",
+        q: "Why do shorter settlement periods (e.g., 5–15 minutes instead of 30 minutes) in the Balancing Mechanism help batteries beat gas peakers?",
+        opts: [
+          "Gas plants are not allowed to operate for less than 30 minutes.",
+          "Batteries can respond in milliseconds to sudden spikes, whereas 30-minute blocks favored slower gas turbines.",
+          "Shorter periods make natural gas more expensive to mine.",
+          "Batteries only hold 5 minutes of charge."
+        ],
+        ans: 1,
+        exp: "Spot on! Fast-responding batteries and smart EV chargers thrive in shorter settlement windows, displacing slower, dirtier gas peakers."
+      },
+      {
+        chapter: 4,
+        topic: "Worked Math: TNUoS",
+        q: "Worked Scenario: The national wholesale price is £70/MWh. Site A (North) has a £15/MWh TNUoS toll. Site B (South) has a £5/MWh TNUoS credit (+£5). Which site earns more per MWh?",
+        opts: [
+          "Site A (£55/MWh)",
+          "Site B (£75/MWh)",
+          "Both earn £70/MWh",
+          "Site A (£85/MWh)"
+        ],
+        ans: 1,
+        exp: "Great math! Site A nets £70 - £15 = £55/MWh, while Site B nets £70 + £5 = £75/MWh—a £20/MWh incentive to build near Southern demand."
+      },
+      {
+        chapter: 5,
+        topic: "Real-Time Dispatch",
+        q: "At 6 PM, 2 GW of Scottish wind is trapped behind a bottleneck while London demand spikes. What is the cleanest, lowest-cost RNP response?",
+        opts: [
+          "Pay Scottish wind to switch off and fire up a Southern gas plant.",
+          "Store the trapped Scottish wind in a Northern battery/flexible demand, and discharge Southern batteries + pause smart EV chargers.",
+          "Cut power to London for 30 minutes.",
+          "Build a new power line before 6:15 PM."
+        ],
+        ans: 1,
+        exp: "Nailed it! Using batteries and flexible demand on both sides of the bottleneck avoids wasting clean wind and avoids firing up expensive gas peakers."
+      },
+      {
+        chapter: 2,
+        topic: "Big Picture RNP",
+        q: "Overall, why is Reformed National Pricing (RNP) considered a strong practical approach for Britain's Clean Power 2030 goal?",
+        opts: [
+          "It keeps clean energy investable with low borrowing costs while using SSEP, TNUoS, and Balancing reforms to cut congestion and lower bills.",
+          "It freezes electricity prices at 1990 levels by law.",
+          "It relies entirely on importing electricity from abroad.",
+          "It removes NESO from managing the grid."
+        ],
+        ans: 0,
+        exp: "Exactly! RNP balances investor certainty (low financing costs) with targeted reforms that fix physical bottlenecks and bring batteries onto the grid."
+      }
+    ];
+
+    let qIdx = 0;
+    let score = 0;
+    let answered = false;
+    const missedQuestions = [];
+
+    function renderQuestion() {
+      const qObj = QUIZ_QUESTIONS[qIdx];
+      answered = false;
+
+      document.getElementById('quiz-q-counter').textContent = `Question ${qIdx + 1} of ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-score-live').textContent = `Score: ${score}`;
+      document.getElementById('quiz-progress-fill').style.width = `${((qIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+      document.getElementById('quiz-question-text').textContent = qObj.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('quiz-options').innerHTML = qObj.opts.map((opt, i) => `
+        <button class="quiz-opt" onclick="answerQuestion(${i}, this)">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('quiz-feedback').style.display = 'none';
+      document.getElementById('quiz-next-btn').style.display = 'none';
+    }
+
+    function answerQuestion(chosenIdx, btnEl) {
+      if (answered) return;
+      answered = true;
+
+      const qObj = QUIZ_QUESTIONS[qIdx];
+      const allBtns = document.querySelectorAll('.quiz-opt');
+      allBtns.forEach(b => b.disabled = true);
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.style.display = 'block';
+
+      if (chosenIdx === qObj.ans) {
+        score++;
+        btnEl.classList.add('correct');
+        fb.className = 'quiz-feedback status-ok';
+        fb.innerHTML = `<strong>&#9989; Correct!</strong> ${qObj.exp}`;
+      } else {
+        btnEl.classList.add('wrong');
+        allBtns[qObj.ans].classList.add('correct');
+        missedQuestions.push(qObj);
+        fb.className = 'quiz-feedback status-warn';
+        fb.innerHTML = `<strong>&#10060; Not quite.</strong> ${qObj.exp}`;
+      }
+
+      document.getElementById('quiz-score-live').textContent = `Score: ${score}`;
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = qIdx === QUIZ_QUESTIONS.length - 1 ? 'See My Results →' : 'Next Question →';
+    }
+
+    function nextQuestion() {
+      qIdx++;
+      if (qIdx < QUIZ_QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-container').style.display = 'none';
+      const resDiv = document.getElementById('quiz-results');
+      resDiv.style.display = 'block';
+
+      let badge = 'Grid Apprentice';
+      let icon = '&#128268;';
+      let msg = 'Great start! Review the chapters below to sharpen your grid intuition.';
+
+      if (score >= 7) {
+        badge = 'Chief Grid Architect';
+        icon = '&#127942;';
+        msg = 'Outstanding! You have a rock-solid grasp of how Britain prices electricity and why RNP works.';
+      } else if (score >= 5) {
+        badge = 'System Operator';
+        icon = '&#9889;';
+        msg = 'Nice work! You understand the core mechanics of Britain’s electricity market.';
+      }
+
+      const reviewHtml = missedQuestions.length === 0
+        ? `<div class="status-banner status-ok"><span>&#127881;</span><span>Perfect sweep! You didn't miss a single topic.</span></div>`
+        : `<div class="card">
+            <h3>Topics to Review</h3>
+            <p style="font-size:0.9rem; color:var(--navy-soft); margin-bottom:0.85rem;">Jump straight back to any chapter where you missed a question:</p>
+            <div style="display:flex; flex-direction:column; gap:0.6rem;">
+              ${missedQuestions.map(m => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.7rem 0.9rem; background:var(--bg); border-radius:var(--radius-sm); border:1px solid var(--border); gap:0.75rem; flex-wrap:wrap;">
+                  <span><strong>${m.topic}</strong> (Chapter ${m.chapter})</span>
+                  <button class="btn btn-secondary btn-sm" onclick="goToStep(${m.chapter})">Review Chapter ${m.chapter} &rarr;</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+
+      resDiv.innerHTML = `
+        <div class="badge-display">
+          <div class="badge-icon-lg">${icon}</div>
+          <span class="tag tag-indigo">Mastery Badge Unlocked</span>
+          <h2 style="font-size:1.75rem; margin-top:0.35rem;">${badge}</h2>
+          <p style="font-size:1.15rem; font-weight:700; color:var(--indigo); margin:0.35rem 0;">You scored ${score} out of ${QUIZ_QUESTIONS.length}</p>
+          <p style="color:var(--navy-soft); max-width:520px; margin:0 auto 1.25rem;">${msg}</p>
+          <button class="btn btn-primary" onclick="retakeQuiz()">Retake Quiz</button>
+        </div>
+        ${reviewHtml}
+      `;
+    }
+
+    function retakeQuiz() {
+      qIdx = 0;
+      score = 0;
+      missedQuestions.length = 0;
+      document.getElementById('quiz-results').style.display = 'none';
+      document.getElementById('quiz-container').style.display = 'block';
+      renderQuestion();
+    }
+
+    /* ========================================================================
+       INITIALIZE APP ON LOAD
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateStep1();
+      selectLens(0, document.querySelector('.lens-tab'));
+      setTollMode('old');
+      renderQuestion();
+      renderGlossary();
+    });
+  </script>
+</body>
+</html>
